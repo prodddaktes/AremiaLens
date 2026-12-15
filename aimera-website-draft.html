@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f2ec">
+<title>AIMERA LENS — Camera Rentals</title>
+<style>
+:root{
+  --ink:#24231f;--muted:#77736c;--paper:#f5f2ec;--white:#fffefa;
+  --sand:#ded3c3;--line:#e5dfd5;--accent:#a88f72;--dark:#282722;
+  --serif:Georgia,"Times New Roman",serif;--sans:Arial,Helvetica,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.55}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.top-note{background:var(--dark);color:#f7f3ec;text-align:center;padding:8px 16px;font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+header{position:sticky;top:0;z-index:20;background:rgba(245,242,236,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-wrap{max-width:1240px;margin:auto;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.brand{font-family:var(--serif);font-size:25px;letter-spacing:.12em;white-space:nowrap}
+.brand small{display:block;font:9px var(--sans);letter-spacing:.28em;color:var(--muted);margin-top:-2px}
+nav{display:flex;align-items:center;gap:25px}
+nav button,.mobile-menu{border:0;background:none;color:var(--muted);font-size:11px;letter-spacing:.09em;text-transform:uppercase;padding:8px 0}
+nav button.active,nav button:hover{color:var(--ink)}
+.nav-cta,.btn-dark{background:var(--dark);color:white!important;padding:12px 19px!important;border:1px solid var(--dark)!important;letter-spacing:.12em;font-size:10px!important;text-transform:uppercase}
+.nav-cta:hover,.btn-dark:hover{background:#4a4841}
+.mobile-menu{display:none}
+main{min-height:70vh}
+.page{display:none;animation:fade .35s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
+.container{max-width:1240px;margin:auto;padding:0 5%}
+.eyebrow{font-size:10px;letter-spacing:.23em;text-transform:uppercase;color:var(--accent);font-weight:bold}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.08}
+h1{font-size:clamp(46px,7vw,88px);letter-spacing:-.045em;margin:18px 0}
+h2{font-size:clamp(36px,5vw,58px);letter-spacing:-.035em;margin:12px 0 18px}
+h3{font-size:27px;margin:0 0 10px}
+p{color:var(--muted)}
+.hero{max-width:1240px;margin:auto;padding:58px 5% 76px;display:grid;grid-template-columns:1fr 1.05fr;gap:6%;align-items:center}
+.hero-copy{padding:25px 0}
+.hero-copy p{max-width:430px;font-size:15px;margin:22px 0 30px}
+.hero-image{position:relative;min-height:550px;overflow:hidden;background:#d8cbb9}
+.hero-image img{width:100%;height:100%;min-height:550px;object-fit:cover;display:block}
+.image-label{position:absolute;bottom:18px;left:18px;background:rgba(255,254,250,.9);padding:10px 13px;font-size:9px;letter-spacing:.15em;text-transform:uppercase}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 20px;font-size:10px;letter-spacing:.13em;text-transform:uppercase;border:1px solid var(--ink);transition:.2s}
+.btn-outline{background:transparent}.btn-outline:hover{background:#eae4da}
+.btn-dark{display:inline-flex}
+.text-link{font-size:10px;letter-spacing:.13em;text-transform:uppercase;border-bottom:1px solid var(--accent);padding-bottom:5px}
+.section{padding:85px 0}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:32px}
+.section-head p{max-width:380px;font-size:13px}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature-card{background:var(--white)}
+.feature-card img{width:100%;height:300px;object-fit:cover;display:block}
+.feature-card .card-copy{padding:20px}
+.card-meta{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.card-copy h3{margin:8px 0}
+.card-copy p{font-size:12px;margin:0 0 14px}
+.split-band{background:#e9e2d7;padding:65px 0}
+.split-inner{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center}
+.split-inner img{width:100%;height:390px;object-fit:cover}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:35px}
+.step{border-top:1px solid #cfc4b5;padding-top:17px}
+.step b{font:24px var(--serif);color:var(--accent)}
+.step h3{font-size:20px;margin:12px 0 7px}
+.step p{font-size:12px}
+.cta-band{background:var(--dark);color:white;text-align:center;padding:75px 20px}
+.cta-band p{color:#c9c4bb}
+.cta-band .btn{border-color:#eee7dc;color:#fff;margin-top:12px}
+.page-intro{padding:75px 5% 50px;text-align:center;max-width:850px;margin:auto}
+.page-intro p{max-width:610px;margin:0 auto;font-size:14px}
+.camera-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-bottom:85px}
+.camera-card{background:var(--white);border:1px solid var(--line)}
+.camera-card img{width:100%;height:290px;object-fit:cover;display:block;background:#e8e1d7}
+.camera-card .card-copy{padding:22px}
+.price{font:24px var(--serif);margin:14px 0 4px}
+.small-note{font-size:10px;color:var(--muted)}
+.pill{display:inline-block;border:1px solid var(--line);padding:6px 9px;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.info-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:35px 0 70px}
+.info-card{background:var(--white);padding:26px;border:1px solid var(--line)}
+.info-card p{font-size:13px;margin-bottom:0}
+.policy-list{max-width:800px;margin:35px auto 80px;background:var(--white);padding:30px 38px}
+.policy-list li{padding:8px 0;color:var(--muted);font-size:13px}
+.calendar-box{background:var(--white);border:1px solid var(--line);padding:30px;margin:35px auto 80px;max-width:900px;text-align:center}
+.calendar-placeholder{background:#f0ece5;min-height:280px;display:grid;place-items:center;padding:25px;color:var(--muted)}
+.form-links{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:850px;margin:35px auto 80px}
+.form-card{background:var(--white);padding:32px;border:1px solid var(--line)}
+.form-card p{font-size:13px;min-height:60px}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:850px;margin:35px auto 80px}
+.contact-card{background:var(--white);padding:30px;border:1px solid var(--line)}
+footer{background:#22221e;color:#f4f0e8;padding:45px 5% 25px}
+.footer-inner{max-width:1240px;margin:auto;display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+footer p{color:#bcb7ad;font-size:11px}
+footer .brand small{color:#aaa49a}
+.footer-links{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.footer-links button{border:0;background:none;color:#d9d4cb;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.copyright{max-width:1240px;margin:30px auto 0;padding-top:18px;border-top:1px solid #45443e;color:#aaa49a;font-size:9px;letter-spacing:.12em}
+.notice{font-size:11px;color:#8b6d4d;background:#f2eadf;padding:12px 15px;margin:18px 0}
+@media(max-width:850px){
+ nav{gap:13px}nav button{font-size:9px}.hero{grid-template-columns:1fr;padding-top:35px}.hero-image,.hero-image img{min-height:420px;height:420px}
+ .feature-grid,.camera-grid{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:620px){
+ .nav-wrap{padding:13px 5%}.brand{font-size:21px}.mobile-menu{display:block}
+ nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--paper);padding:15px 5% 22px;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:5px}
+ nav.open{display:flex}nav button{text-align:left;padding:12px 0;font-size:11px}
+ .hero{padding:35px 5% 55px;gap:25px}.hero-image,.hero-image img{min-height:340px;height:340px}
+ .section{padding:60px 0}.section-head{display:block}.feature-grid,.camera-grid,.info-grid,.form-links,.contact-grid,.split-inner{grid-template-columns:1fr}
+ .feature-card img,.camera-card img{height:260px}.steps{grid-template-columns:1fr 1fr;gap:15px}
+ .page-intro{padding:55px 6% 35px}.policy-list{margin:25px 5% 60px;padding:22px}
+}
+</style>
+</head>
+<body>
+<div class="top-note">Camera rentals · Olongapo City · AIMERA Lens</div>
+<header>
+  <div class="nav-wrap">
+    <a class="brand" href="#" onclick="showPage('home');return false;">AIMERA<small>L E N S</small></a>
+    <button class="mobile-menu" onclick="toggleMenu()" aria-label="Open navigation">☰ MENU</button>
+    <nav id="nav">
+      <button class="active" data-page="home" onclick="showPage('home')">Home</button>
+      <button data-page="cameras" onclick="showPage('cameras')">Cameras</button>
+      <button data-page="how" onclick="showPage('how')">How to Rent</button>
+      <button data-page="availability" onclick="showPage('availability')">Availability</button>
+      <button data-page="contact" onclick="showPage('contact')">Contact</button>
+      <button class="nav-cta" onclick="showPage('booking')">Book Now</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="page active" id="home">
+  <div class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">Your story, in focus</div>
+      <h1>Capture the moments that matter.</h1>
+      <p>Find the right camera for your next adventure, creative project, or once-in-a-lifetime moment. Make room for the memories.</p>
+      <div class="actions">
+        <button class="btn btn-dark" onclick="showPage('cameras')">Explore cameras</button>
+        <button class="btn btn-outline" onclick="showPage('how')">How to rent</button>
+      </div>
+      <p class="small-note" style="margin-top:24px">AIMERA LENS · OLONGAPO CITY</p>
+    </div>
+    <div class="hero-image">
+      <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1400&q=85" alt="Camera on a warm neutral background">
+      <div class="image-label">Find your frame · AIMERA Lens</div>
+    </div>
+  </div>
+
+  <div class="container section">
+    <div class="section-head">
+      <div><div class="eyebrow">The collection</div><h2>Find your camera.</h2></div>
+      <button class="text-link" onclick="showPage('cameras')">View all cameras →</button>
+    </div>
+    <div class="feature-grid">
+      <article class="feature-card">
+        <img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=80" alt="Camera placeholder">
+        <div class="card-copy"><div class="card-meta">Mirrorless</div><h3>Canon EOS R50</h3><p>Explore this camera for your next creative project.</p><button class="text-link" onclick="showPage('cameras')">View camera →</button></div>
+      </article>
+      <article class="feature-card">
+        <img src="https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=900&q=80" alt="Camera placeholder">
+        <div class="card-copy"><div class="card-meta">Mirrorless</div><h3>Canon EOS M50 II</h3><p>A camera option for everyday stories and special moments.</p><button class="text-link" onclick="showPage('cameras')">View camera →</button></div>
+      </article>
+      <article class="feature-card">
+        <img src="https://images.unsplash.com/photo-1519183071298-a2962be90b8e?auto=format&fit=crop&w=900&q=80" alt="Camera placeholder" onerror="this.src='https://images.unsplash.com/photo-1519183071298-a2962be90b8e?auto=format&fit=crop&w=900&q=80'">
+        <div class="card-copy"><div class="card-meta">DSLR</div><h3>Canon EOS 650D</h3><p>See the collection and choose what suits your plans.</p><button class="text-link" onclick="showPage('cameras')">View camera →</button></div>
+      </article>
+    </div>
+  </div>
+
+  <div class="split-band">
+    <div class="container split-inner">
+      <img src="https://images.unsplash.com/photo-1452780212940-6f5c0d14d848?auto=format&fit=crop&w=1100&q=85" alt="Photographer holding a camera">
+      <div><div class="eyebrow">Made for your moments</div><h2>Good memories deserve a good camera.</h2><p>Whether you're documenting a celebration, creating content, or simply exploring photography, AIMERA makes camera rentals easier.</p><button class="btn btn-dark" onclick="showPage('how')">Discover how it works</button></div>
+    </div>
+  </div>
+  <div class="container section">
+    <div class="eyebrow">Simple by design</div><h2>Rent in a few steps.</h2>
+    <div class="steps">
+      <div class="step"><b>01</b><h3>Choose</h3><p>Explore the camera collection and find your match.</p></div>
+      <div class="step"><b>02</b><h3>Request</h3><p>Check dates and submit the booking request form.</p></div>
+      <div class="step"><b>03</b><h3>Verify</h3><p>Follow the payment instructions and submit proof.</p></div>
+      <div class="step"><b>04</b><h3>Capture</h3><p>Wait for confirmation and get ready for your rental.</p></div>
+    </div>
+  </div>
+  <div class="cta-band"><div class="eyebrow">Ready when you are</div><h2>Let's make something memorable.</h2><p>Explore the cameras and start your booking request.</p><button class="btn" onclick="showPage('booking')">Book a camera</button></div>
+</section>
+
+<section class="page" id="cameras">
+  <div class="page-intro"><div class="eyebrow">The AIMERA collection</div><h2>Find your frame.</h2><p>Explore our camera collection and choose the camera that fits your plans. Product photos shown here are temporary placeholders.</p></div>
+  <div class="container camera-grid">
+    <article class="camera-card"><img src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1000&q=85" alt="Temporary camera image"><div class="card-copy"><span class="pill">CAM001 · Mirrorless</span><h3 style="margin-top:14px">Canon EOS R50</h3><p>Ask us about this camera and what's included with your rental.</p><div class="price">₱499 <span class="small-note">/ day*</span></div><button class="btn btn-dark" onclick="showPage('booking')">Request this camera</button></div></article>
+    <article class="camera-card"><img src="https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=1000&q=85" alt="Temporary camera image"><div class="card-copy"><span class="pill">CAM002 · Mirrorless</span><h3 style="margin-top:14px">Canon EOS M50 II</h3><p>Ask us about this camera and what's included with your rental.</p><div class="price">₱499 <span class="small-note">/ day*</span></div><button class="btn btn-dark" onclick="showPage('booking')">Request this camera</button></div></article>
+    <article class="camera-card"><img src="https://images.unsplash.com/photo-1519183071298-a2962be90b8e?auto=format&fit=crop&w=1000&q=85" alt="Temporary camera image"><div class="card-copy"><span class="pill">CAM003 · DSLR</span><h3 style="margin-top:14px">Canon EOS 650D</h3><p>Ask us about this camera and what's included with your rental.</p><div class="price">₱499 <span class="small-note">/ day*</span></div><button class="btn btn-dark" onclick="showPage('booking')">Request this camera</button></div></article>
+  </div>
+  <div class="container"><p class="small-note">*Starting daily rate shown for the 1–5 day rental tier. Rentals of 6 days or more are ₱449/day. Confirm the final quote and availability before payment.</p></div>
+</section>
+
+<section class="page" id="how">
+  <div class="page-intro"><div class="eyebrow">A simple process</div><h2>How to rent.</h2><p>From choosing your camera to returning it safely, here's how the AIMERA rental process works.</p></div>
+  <div class="container">
+    <div class="info-grid">
+      <div class="info-card"><div class="eyebrow">01 · Choose</div><h3>Pick your camera</h3><p>Browse the collection and check the dates on the availability page.</p></div>
+      <div class="info-card"><div class="eyebrow">02 · Request</div><h3>Submit the form</h3><p>Complete the booking request with your contact details, camera choice, and rental dates.</p></div>
+      <div class="info-card"><div class="eyebrow">03 · Payment</div><h3>Follow payment instructions</h3><p>A 50% down payment is generally required. Wait for any delivery fee quotation before paying if delivery is requested.</p></div>
+      <div class="info-card"><div class="eyebrow">04 · Confirmation</div><h3>Wait for approval</h3><p>Staff will review the request and payment. Your booking is confirmed only after approval.</p></div>
+    </div>
+    <div class="policy-list">
+      <div class="eyebrow">Rental information</div><h3>Before you book</h3>
+      <ul>
+        <li>Rental rate: ₱499 per day for 1–5 days.</li>
+        <li>Rental rate: ₱449 per day for 6 days or more.</li>
+        <li>Standard pickup time: 11:00 AM.</li>
+        <li>Standard return time: 10:00 AM.</li>
+        <li>Early pickup fee: ₱60, where applicable.</li>
+        <li>Late return fee: ₱50 per completed hour, where applicable.</li>
+        <li>Delivery fee is quoted separately when delivery is requested.</li>
+        <li>A 50% down payment is required unless the approved payment arrangement says otherwise.</li>
+      </ul>
+      <div class="notice">Please wait for AIMERA to confirm your booking and any delivery quotation before making payment.</div>
+      <p class="small-note">Please read the full rental terms and instructions in the booking process before submitting a request.</p>
+      <button class="btn btn-dark" onclick="showPage('booking')">Start booking</button>
+    </div>
+  </div>
+</section>
+
+<section class="page" id="availability">
+  <div class="page-intro"><div class="eyebrow">Plan your dates</div><h2>Check availability.</h2><p>Review the public calendar before submitting a booking request. Calendar integration will be connected before the website goes live.</p></div>
+  <div class="calendar-box">
+    <div class="calendar-placeholder"><div><div class="eyebrow">Calendar connection pending</div><h3>Camera availability calendar</h3><p>The public AIMERA Google Calendar will appear here once its embed link is added.</p><span class="pill">Placeholder for development</span></div></div>
+    <p class="small-note">Calendar information is subject to staff review and booking approval.</p>
+    <button class="btn btn-dark" onclick="showPage('booking')">Continue to booking</button>
+  </div>
+</section>
+
+<section class="page" id="booking">
+  <div class="page-intro"><div class="eyebrow">Your next step</div><h2>Make a booking request.</h2><p>Choose the relevant form below. Submitting a request does not mean the booking is already confirmed.</p></div>
+  <div class="container form-links">
+    <div class="form-card"><div class="eyebrow">01 · Booking request</div><h3>Reserve a camera</h3><p>Submit your details, preferred camera, rental dates, and booking requirements.</p><a class="btn btn-dark" href="https://forms.gle/fUzZBLHHEaXkqWx86" target="_blank" rel="noopener">Open booking form ↗</a></div>
+    <div class="form-card"><div class="eyebrow">02 · Payment submission</div><h3>Submit payment proof</h3><p>Use this form only after following the payment instructions provided by AIMERA.</p><a class="btn btn-dark" href="https://forms.gle/dtifa4V7wvohJpLU9" target="_blank" rel="noopener">Open payment form ↗</a></div>
+    <div class="notice" style="grid-column:1/-1">Please do not pay a delivery fee until AIMERA has provided the quotation. Your booking is subject to staff approval.</div>
+  </div>
+</section>
+
+<section class="page" id="contact">
+  <div class="page-intro"><div class="eyebrow">We're here to help</div><h2>Let's talk cameras.</h2><p>Have a question about a camera, rental dates, or the booking process? Contact AIMERA through our social pages.</p></div>
+  <div class="container contact-grid">
+    <div class="contact-card"><div class="eyebrow">Social</div><h3>Facebook</h3><p>Send us a message for camera rental inquiries and assistance.</p><a class="btn btn-dark" href="https://www.facebook.com/profile.php?id=61595938709176" target="_blank" rel="noopener">Visit Facebook ↗</a></div>
+    <div class="contact-card"><div class="eyebrow">Social</div><h3>Instagram</h3><p>Follow AIMERA Lens and stay connected.</p><a class="btn btn-dark" href="https://www.instagram.com/aimera.lens/" target="_blank" rel="noopener">Visit Instagram ↗</a></div>
+    <div class="contact-card" style="grid-column:1/-1"><div class="eyebrow">Find us</div><h3>Olongapo City</h3><p>AIMERA Lens · Olongapo City, Philippines</p></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div><div class="brand">AIMERA<small>L E N S</small></div><p>Camera rentals for the moments worth keeping.</p></div>
+    <div class="footer-links">
+      <button onclick="showPage('cameras')">Cameras</button>
+      <button onclick="showPage('how')">How to Rent</button>
+      <button onclick="showPage('availability')">Availability</button>
+      <button onclick="showPage('contact')">Contact</button>
+      <button onclick="showPage('booking')">Book Now</button>
+    </div>
+  </div>
+  <div class="copyright">OLONGAPO CITY · AIMERA LENS <span style="float:right">© <span id="year"></span> AIMERA</span></div>
+</footer>
+<script>
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const page=document.getElementById(id);
+  if(page) page.classList.add('active');
+  document.querySelectorAll('nav button[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+  document.getElementById('nav').classList.remove('open');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggleMenu(){document.getElementById('nav').classList.toggle('open')}
+document.getElementById('year').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
