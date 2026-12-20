@@ -1,0 +1,2786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Camera Calendar Studio</title>
+  <!-- Google Fonts matching the minimalist monochrome editorial aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       Design Tokens & Reset
+       Strictly monochrome editorial palette (#E6E6E6 canvas, #000000 ink)
+    ===================================================================== */
+    :root {
+      --bg: #E6E6E6;
+      --surface: #EFEFEF;
+      --surface-hover: #DCDCDC;
+      --surface-active: #D0D0D0;
+      --ink: #000000;
+      --ink-soft: #222222;
+      --ink-muted: #555555;
+      --primary-text: #F7F7F7;
+      --danger: #DC2626;
+      --danger-hover: #B91C1C;
+      --danger-bg: #FBEAEA;
+      --border-w: 1px;
+      --grid-border-w: 1.5px;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-display: 'Anton', Impact, sans-serif;
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 56px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       Button & Select Design System
+       - Max 1 primary solid black button per section
+       - Height 42px, horizontal padding 16-20px, subtle 3px radius
+       - 1-3 word labels, never wrap
+       - Hover, active press, disabled, and keyboard focus rings
+    ===================================================================== */
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 3px;
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, transform 90ms ease, opacity 140ms ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:focus-visible,
+    .select-control:focus-visible,
+    .input-field:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--ink);
+      color: var(--primary-text);
+      border: 1px solid var(--ink);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #262626;
+      border-color: #262626;
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--ink);
+      border: 1px solid var(--ink);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-hover);
+    }
+
+    .btn-secondary[aria-pressed="true"] {
+      background-color: #D2D2D2;
+      box-shadow: inset 0 0 0 1px var(--ink);
+      font-weight: 600;
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--ink);
+      border: 1px solid transparent;
+      padding: 0 12px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--surface-hover);
+    }
+
+    .btn-destructive {
+      background-color: transparent;
+      color: var(--ink-muted);
+      border: 1px solid rgba(0, 0, 0, 0.32);
+    }
+
+    /* Smaller, visually recessed Clear Month button shown only in Edit Mode */
+    .btn-clear-recessed {
+      height: 32px;
+      padding: 0 11px;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      background-color: rgba(0, 0, 0, 0.03);
+      color: var(--ink-muted);
+      border: 1px dashed rgba(0, 0, 0, 0.28);
+      opacity: 0.78;
+    }
+
+    .btn-clear-recessed:hover:not(:disabled) {
+      opacity: 1;
+      color: var(--danger);
+      border-style: solid;
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+    }
+
+    .btn-clear-recessed.armed {
+      opacity: 1;
+      background-color: var(--danger);
+      border-style: solid;
+      border-color: var(--danger);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-destructive:hover:not(:disabled) {
+      color: var(--danger);
+      border-color: var(--danger);
+      background-color: var(--danger-bg);
+    }
+
+    .btn-destructive.armed {
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-destructive.armed:hover:not(:disabled) {
+      background-color: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+
+    .btn-danger-solid {
+      background-color: var(--danger);
+      border: 1px solid var(--danger);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .btn-danger-solid:hover:not(:disabled) {
+      background-color: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+
+    .select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .select-control {
+      appearance: none;
+      height: 42px;
+      padding: 0 34px 0 14px;
+      border-radius: 3px;
+      border: 1px solid var(--ink);
+      background-color: transparent;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease;
+    }
+
+    .select-control:hover {
+      background-color: var(--surface-hover);
+    }
+
+    .select-caret {
+      position: absolute;
+      right: 11px;
+      pointer-events: none;
+      width: 14px;
+      height: 14px;
+      color: var(--ink);
+    }
+
+    /* =====================================================================
+       Shared Page Shell & Top Bar
+    ===================================================================== */
+    .view-shell {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .menu-header {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid var(--ink);
+      margin-bottom: 24px;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      user-select: none;
+    }
+
+    .brand-logo {
+      width: 112px;
+      height: 76px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-cal {
+      width: 78px;
+      height: 52px;
+      margin-right: 4px;
+    }
+
+    .modal-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .modal-title-row .modal-title {
+      margin: 0;
+    }
+
+    .btn-subtle-mode {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px dashed rgba(0, 0, 0, 0.35);
+      background-color: rgba(0, 0, 0, 0.03);
+      color: var(--ink-muted);
+    }
+
+    .btn-subtle-mode:hover:not(:disabled) {
+      color: var(--ink);
+      border-style: solid;
+      border-color: var(--ink);
+      background-color: var(--surface-hover);
+    }
+
+    .btn-subtle-mode[aria-pressed="true"] {
+      background-color: var(--ink);
+      color: var(--primary-text);
+      border-style: solid;
+      border-color: var(--ink);
+    }
+
+    .textarea-field {
+      width: 100%;
+      min-height: 116px;
+      padding: 10px 12px;
+      border: 1px solid var(--ink);
+      border-radius: 3px;
+      background-color: #F4F4F4;
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .textarea-field:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .syntax-box {
+      border: 1px solid rgba(0, 0, 0, 0.22);
+      background-color: var(--surface);
+      padding: 9px 11px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .syntax-box code {
+      display: block;
+      margin-top: 4px;
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      word-break: break-all;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .brand-subtitle {
+      font-family: var(--font-serif);
+      font-size: clamp(16px, 2.2vw, 21px);
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      line-height: 1;
+      margin: 0 0 2px 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 7vw, 68px);
+      font-weight: 400;
+      line-height: 0.88;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Subtle helper line */
+    .meta-strip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 16px;
+      min-height: 18px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--ink);
+      margin-right: 6px;
+      vertical-align: middle;
+      opacity: 0.35;
+    }
+
+    .status-dot.active {
+      opacity: 1;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* =====================================================================
+       1. Camera Menu Grid
+    ===================================================================== */
+    .camera-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .camera-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+      border: 1px solid var(--ink);
+      padding: 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background-color 160ms ease, opacity 160ms ease;
+    }
+
+    .camera-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.06);
+      background-color: #EBEBEB;
+    }
+
+    .camera-card:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* Edit Mode card styling */
+    .camera-grid.editing .camera-card {
+      border-style: dashed;
+      border-width: 1.5px;
+      cursor: grab;
+    }
+
+    .camera-grid.editing .camera-card:active {
+      cursor: grabbing;
+    }
+
+    .camera-card.dragging {
+      opacity: 0.42;
+      transform: scale(0.97);
+    }
+
+    .camera-card.drag-over {
+      border-style: solid !important;
+      border-color: var(--ink) !important;
+      background-color: #DCDCDC;
+      transform: scale(1.02);
+    }
+
+    .card-image-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+      margin-bottom: 12px;
+    }
+
+    .card-image-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      transition: transform 220ms ease;
+    }
+
+    .camera-card:hover .card-image-frame img {
+      transform: scale(1.04);
+    }
+
+    .card-image-frame img.cover-img,
+    .card-image-frame.has-cover {
+      padding: 0;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-name {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+      line-height: 1.15;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-count {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-edit-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background-color: rgba(0, 0, 0, 0.78);
+      color: #FFFFFF;
+      padding: 3px 6px;
+      border-radius: 2px;
+      pointer-events: none;
+      display: none;
+    }
+
+    .camera-grid.editing .card-edit-hint {
+      display: inline-block;
+    }
+
+    /* Floating red circular delete button in Edit Mode */
+    .btn-card-delete {
+      position: absolute;
+      top: -11px;
+      right: -11px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      background-color: var(--danger);
+      color: #FFFFFF;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+      transition: transform 120ms ease, background-color 120ms ease;
+      z-index: 5;
+      padding: 0;
+    }
+
+    .btn-card-delete:hover {
+      background-color: var(--danger-hover);
+      transform: scale(1.1);
+    }
+
+    .btn-card-delete:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .camera-grid.editing .btn-card-delete {
+      display: flex;
+    }
+
+    /* Add Camera box acting as a grid camera card (hidden in Edit Mode) */
+    .add-camera-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--surface);
+      border: 1.5px dashed var(--ink);
+      padding: 12px;
+      min-height: 224px;
+      cursor: pointer;
+      color: var(--ink);
+      text-align: center;
+      transition: background-color 150ms ease, transform 140ms ease, box-shadow 150ms ease;
+    }
+
+    .add-camera-card:hover {
+      background-color: var(--surface-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .add-camera-card:active {
+      transform: scale(0.98);
+    }
+
+    .add-camera-card:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .add-camera-plus {
+      font-family: var(--font-display);
+      font-size: 42px;
+      line-height: 0.9;
+    }
+
+    .add-camera-label {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .add-camera-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      max-width: 160px;
+      line-height: 1.35;
+    }
+
+    /* Empty state */
+    .empty-state {
+      width: 100%;
+      border: 1.5px dashed rgba(0, 0, 0, 0.35);
+      padding: 56px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .empty-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .empty-desc {
+      font-size: 14px;
+      color: var(--ink-muted);
+      margin: 0;
+      max-width: 340px;
+      line-height: 1.5;
+    }
+
+    /* =====================================================================
+       2. Camera-Specific Calendar View
+    ===================================================================== */
+    .calendar-shell {
+      width: 100%;
+      max-width: 740px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .cal-controls-bar {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.18);
+    }
+
+    .calendar-stage {
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .calendar-card {
+      background-color: var(--bg);
+      padding: 18px 8px 16px;
+      width: 100%;
+    }
+
+    /* Flush-left header alignment — NO right indentation on camera name */
+    .cal-header {
+      margin-bottom: 16px;
+      padding-left: 0;
+      margin-left: 0;
+      user-select: none;
+    }
+
+    .cal-camera-name {
+      font-family: var(--font-serif);
+      font-size: clamp(20px, 4vw, 30px);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--ink);
+      padding-left: 0;
+      margin: 0 0 3px 0;
+      text-transform: uppercase;
+    }
+
+    .cal-month-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-left: 0;
+      margin-left: 0;
+    }
+
+    .cal-title {
+      font-family: var(--font-display);
+      font-size: clamp(56px, 14.5vw, 118px);
+      font-weight: 400;
+      line-height: 0.88;
+      letter-spacing: -0.015em;
+      color: #000000;
+      margin: 0;
+      padding: 0;
+      text-transform: uppercase;
+    }
+
+    .cal-year {
+      font-family: var(--font-serif);
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+
+    /* Crisp 1.5px pure black grid, zero rounded corners */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-top: var(--grid-border-w) solid var(--ink);
+      border-left: var(--grid-border-w) solid var(--ink);
+      width: 100%;
+    }
+
+    .cal-weekday {
+      border-right: var(--grid-border-w) solid var(--ink);
+      border-bottom: var(--grid-border-w) solid var(--ink);
+      padding: clamp(8px, 1.8vw, 14px) 4px;
+      text-align: center;
+      font-family: var(--font-ui);
+      font-size: clamp(12px, 2vw, 15px);
+      font-weight: 600;
+      color: var(--ink);
+      user-select: none;
+    }
+
+    .cal-cell {
+      position: relative;
+      border-right: var(--grid-border-w) solid var(--ink);
+      border-bottom: var(--grid-border-w) solid var(--ink);
+      aspect-ratio: 1 / 0.86;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-color: transparent;
+      user-select: none;
+      transition: background-color 120ms ease;
+    }
+
+    .cal-cell.empty {
+      pointer-events: none;
+      cursor: default;
+    }
+
+    /* Subtle UI-only highlight for today's real-world date (excluded from PNG export) */
+    .cal-cell.is-today:not(.empty) {
+      background-color: rgba(0, 0, 0, 0.075);
+      box-shadow: inset 0 0 0 2px var(--ink);
+    }
+
+    .cal-cell.is-today:not(.empty)::after {
+      content: 'TODAY';
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    .calendar-card.mode-view .cal-cell {
+      pointer-events: none;
+      cursor: default;
+    }
+
+    .calendar-card.mode-edit .cal-cell:not(.empty) {
+      cursor: pointer;
+    }
+
+    .calendar-card.mode-edit .cal-cell:not(.empty):hover {
+      background-color: rgba(0, 0, 0, 0.06);
+    }
+
+    .calendar-card.mode-edit .cal-cell:not(.empty):active {
+      background-color: rgba(0, 0, 0, 0.12);
+    }
+
+    .day-num {
+      font-family: var(--font-ui);
+      font-size: clamp(20px, 4.4vw, 34px);
+      font-weight: 400;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .camera-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6% 6% 20% 6%;
+      overflow: hidden;
+    }
+
+    .camera-img {
+      width: 100%;
+      height: 100%;
+      max-width: 92%;
+      max-height: 82%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+    }
+
+    .camera-day-badge {
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-ui);
+      font-size: clamp(9px, 1.5vw, 11px);
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink);
+      background-color: rgba(230, 230, 230, 0.94);
+      padding: 2px 5px;
+      border-radius: 2px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .day-edit-input {
+      position: relative;
+      z-index: 10;
+      width: 72%;
+      max-width: 56px;
+      text-align: center;
+      font-family: var(--font-ui);
+      font-size: clamp(16px, 3vw, 24px);
+      font-weight: 600;
+      color: var(--ink);
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--ink);
+      border-radius: 2px;
+      padding: 2px 4px;
+      outline: none;
+    }
+
+    .cal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 12px;
+      padding-right: 2px;
+      font-family: var(--font-ui);
+      font-size: clamp(11px, 1.9vw, 13.5px);
+      color: var(--ink);
+      user-select: none;
+    }
+
+    .footer-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .footer-item.bold {
+      font-weight: 600;
+    }
+
+    .footer-icon {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       Full-Year Zoom-Out View with Prev Year / Next Year
+    ===================================================================== */
+    .year-stage {
+      width: 100%;
+      max-width: 1040px;
+    }
+
+    .year-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    .year-head-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .year-subtitle {
+      font-family: var(--font-serif);
+      font-size: clamp(16px, 2.5vw, 22px);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+
+    .year-title {
+      font-family: var(--font-display);
+      font-size: clamp(36px, 6vw, 54px);
+      line-height: 0.9;
+    }
+
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .mini-month-card {
+      appearance: none;
+      background-color: var(--bg);
+      border: 1.5px solid var(--ink);
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+      transition: background-color 140ms ease, transform 120ms ease;
+    }
+
+    .mini-month-card:hover {
+      background-color: var(--surface-hover);
+      transform: translateY(-2px);
+    }
+
+    .mini-month-card:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .mini-month-card.active-month {
+      box-shadow: inset 0 0 0 1px var(--ink);
+      background-color: #DCDCDC;
+    }
+
+    .mini-month-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .mini-month-name {
+      font-family: var(--font-display);
+      font-size: 20px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .mini-month-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+
+    .mini-wd {
+      text-align: center;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding-bottom: 2px;
+    }
+
+    .mini-day {
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--ink);
+    }
+
+    .mini-day.marked {
+      background-color: var(--ink);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       Modals (Add/Edit Camera & Delete Confirmation)
+    ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+      animation: fadeIn 140ms ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg);
+      border: 1.5px solid var(--ink);
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22);
+      animation: slideUp 160ms ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      line-height: 0.95;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      margin: 0 0 18px 0;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .input-field {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      border: 1px solid var(--ink);
+      border-radius: 3px;
+      background-color: #F4F4F4;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 14px;
+    }
+
+    .input-error {
+      font-size: 12px;
+      color: var(--danger);
+      min-height: 16px;
+    }
+
+    .preview-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+      margin-bottom: 18px;
+    }
+
+    .preview-thumb {
+      width: 96px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+      flex-shrink: 0;
+    }
+
+    .preview-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .preview-info {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    .preview-info strong {
+      display: block;
+      color: var(--ink);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .modal-body-text {
+      font-size: 14px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+      margin: 0 0 22px 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Settings toggle rows */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+    }
+
+    .setting-row:last-of-type {
+      border-bottom: none;
+      margin-bottom: 12px;
+    }
+
+    .setting-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 3px 0;
+    }
+
+    .setting-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      border: 1px solid var(--ink);
+      transition: transform 150ms ease;
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+      background-color: var(--ink);
+    }
+
+    .toggle-switch input:checked + .toggle-track::after {
+      transform: translateX(22px);
+    }
+
+    .toggle-switch input:focus-visible + .toggle-track {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background-color: var(--ink);
+      color: var(--primary-text);
+      padding: 10px 18px;
+      border-radius: 3px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 300;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .btn, .select-control {
+        height: 40px;
+        font-size: 12px;
+      }
+      .btn {
+        padding: 0 12px;
+      }
+      .calendar-card {
+        padding: 10px 2px;
+      }
+      .cal-footer {
+        gap: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===================================================================
+       VIEW 1: CAMERA MENU (Landing View)
+  =================================================================== -->
+  <section class="view-shell" id="menuView" aria-label="Camera Menu">
+    <header class="menu-header">
+      <div class="brand-block">
+        <img
+          id="menuBrandLogo"
+          src="https://drive.google.com/thumbnail?id=16X6kjsqlge4ksrJXVHa_eQUutM7oouuE&sz=w512"
+          alt="logo"
+          class="brand-logo"
+        />
+      </div>
+
+      <div class="toolbar-group">
+        <div class="select-wrap">
+          <select id="sortSelect" class="select-control" aria-label="Sort cameras">
+            <option value="custom">Custom Order</option>
+            <option value="date">Date Added</option>
+            <option value="name">Name A–Z</option>
+          </select>
+          <svg class="select-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+
+        <button type="button" id="btnMenuEdit" class="btn btn-secondary" aria-pressed="false">
+          Edit
+        </button>
+
+        <button type="button" id="btnMenuSettings" class="btn btn-ghost">
+          Settings
+        </button>
+      </div>
+    </header>
+
+    <div class="meta-strip">
+      <span><span class="status-dot" id="menuStatusDot"></span><span id="menuStatusText">Select a camera to open its calendar</span></span>
+      <span id="cameraCountLabel">0 cameras</span>
+    </div>
+
+    <div class="camera-grid" id="cameraGrid">
+      <!-- Populated dynamically -->
+    </div>
+
+    <div class="empty-state hidden" id="menuEmptyState">
+      <h2 class="empty-title">No Cameras Yet</h2>
+      <p class="empty-desc">Use the Add Camera card below to create your first camera and track its monthly slots.</p>
+    </div>
+  </section>
+
+  <!-- ===================================================================
+       VIEW 2: CAMERA-SPECIFIC CALENDAR VIEW
+  =================================================================== -->
+  <section class="calendar-shell hidden" id="calendarView" aria-label="Camera Calendar">
+    <nav class="cal-controls-bar" aria-label="Calendar controls">
+      <div class="toolbar-group">
+        <img
+          id="calBrandLogo"
+          src="https://drive.google.com/thumbnail?id=16X6kjsqlge4ksrJXVHa_eQUutM7oouuE&sz=w512"
+          alt="logo"
+          class="brand-logo brand-logo-cal"
+        />
+        <button type="button" id="btnBackToMenu" class="btn btn-ghost">
+          ← Back
+        </button>
+        <button type="button" id="btnPrev" class="btn btn-secondary" aria-label="Previous">
+          ← Prev
+        </button>
+        <button type="button" id="btnNext" class="btn btn-secondary" aria-label="Next">
+          Next →
+        </button>
+        <button type="button" id="btnYearView" class="btn btn-ghost" aria-pressed="false">
+          Year View
+        </button>
+      </div>
+
+      <div class="toolbar-group">
+        <button type="button" id="btnCalEditMode" class="btn btn-secondary" aria-pressed="false">
+          Edit Mode
+        </button>
+        <button type="button" id="btnClearMonth" class="btn btn-clear-recessed hidden">
+          Clear Month
+        </button>
+        <button type="button" id="btnCalSettings" class="btn btn-ghost">
+          Settings
+        </button>
+        <!-- Primary solid button for Calendar View -->
+        <button type="button" id="btnSaveStory" class="btn btn-primary">
+          Save Story
+        </button>
+      </div>
+    </nav>
+
+    <div class="meta-strip">
+      <span><span class="status-dot" id="calStatusDot"></span><span id="calStatusText">View Mode — calendar is locked</span></span>
+      <span id="slotSummary">0 marked</span>
+    </div>
+
+    <!-- Single-Month Editorial Calendar -->
+    <main class="calendar-stage" id="monthStage">
+      <article class="calendar-card mode-view" id="calendarCard">
+        <header class="cal-header">
+          <p class="cal-camera-name" id="calCameraName">CANON IXUS 285</p>
+          <div class="cal-month-row">
+            <h1 class="cal-title" id="calMonthTitle">DECEMBER</h1>
+            <span class="cal-year" id="calYearLabel">2026</span>
+          </div>
+        </header>
+
+        <section class="cal-grid" id="calGrid" aria-label="Monthly calendar grid"></section>
+
+        <footer class="cal-footer">
+          <span class="footer-item">
+            <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            Olongapo city.
+          </span>
+          <span class="footer-item bold">
+            <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M8 12.5l2.5 2.5L16 9.5"></path>
+            </svg>
+            Available slots
+          </span>
+        </footer>
+      </article>
+    </main>
+
+    <!-- Full-Year Zoom-Out View -->
+    <section class="year-stage hidden" id="yearStage" aria-label="Full year overview">
+      <div class="year-header">
+        <div class="year-head-left">
+          <span class="year-subtitle" id="yearCameraName">CANON IXUS 285</span>
+          <span class="year-title" id="yearViewTitle">2026</span>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" id="btnPrevYear" class="btn btn-secondary">← Prev Year</button>
+          <button type="button" id="btnNextYear" class="btn btn-secondary">Next Year →</button>
+        </div>
+      </div>
+      <div class="year-grid" id="yearGrid"></div>
+    </section>
+  </section>
+
+  <!-- ===================================================================
+       MODAL: SETTINGS
+  =================================================================== -->
+  <div class="modal-backdrop hidden" id="settingsModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-panel">
+      <h2 class="modal-title" id="settingsModalTitle">Settings</h2>
+
+      <div class="setting-row">
+        <div>
+          <p class="setting-title">Leave where you left off</p>
+          <p class="setting-desc">When on, each camera opens at its last viewed month and year. When off, it opens at the current month.</p>
+        </div>
+        <label class="toggle-switch" for="toggleResumeLast">
+          <input type="checkbox" id="toggleResumeLast" />
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <p class="setting-title">Highlight today</p>
+          <p class="setting-desc">Subtly highlights today's date in the calendar grid (excluded from PNG exports).</p>
+        </div>
+        <label class="toggle-switch" for="toggleHighlightToday">
+          <input type="checkbox" id="toggleHighlightToday" checked />
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="btnCloseSettings" class="btn btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL: ADD / EDIT CAMERA
+  =================================================================== -->
+  <div class="modal-backdrop hidden" id="cameraModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle">
+    <div class="modal-panel">
+      <div class="modal-title-row">
+        <h2 class="modal-title" id="cameraModalTitle">Add Camera</h2>
+        <button type="button" id="btnToggleTextBased" class="btn btn-subtle-mode" aria-pressed="false">
+          Text Based
+        </button>
+      </div>
+      <form id="cameraForm" novalidate>
+        <div id="formFieldsMode">
+          <div class="field-group">
+            <label class="field-label" for="inputCameraName">Camera Name *</label>
+            <input type="text" id="inputCameraName" class="input-field" placeholder="e.g. Sony Cybershot DSC-W800" maxlength="40" required />
+            <div class="input-error" id="cameraNameError" role="alert"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="inputDriveUrl">Google Drive Image Link (Optional)</label>
+            <input type="url" id="inputDriveUrl" class="input-field" placeholder="https://drive.google.com/file/d/..." />
+            <span class="field-hint">Leave blank to use the default silver camera icon. Share links are converted automatically.</span>
+          </div>
+
+          <div class="preview-box">
+            <div class="preview-thumb">
+              <img id="modalPreviewImg" alt="Camera preview" />
+            </div>
+            <div class="preview-info">
+              <strong id="modalPreviewLabel">Default Camera Icon</strong>
+              <span id="modalPreviewSub">No link entered — using built-in placeholder.</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="textBasedMode" class="hidden">
+          <div class="field-group">
+            <label class="field-label" for="inputTextBased">Brothie Cam Syntax</label>
+            <textarea
+              id="inputTextBased"
+              class="textarea-field"
+              placeholder="BROTHIE_CAM v1&#10;Canon IXUS 285, https://drive.google.com/file/d/FILE_ID/view; Sony W800, ;"
+            ></textarea>
+            <div class="input-error" id="textBasedError" role="alert"></div>
+          </div>
+          <div class="syntax-box">
+            <strong>Syntax (AI-friendly):</strong> Optional header <code>BROTHIE_CAM v1</code> followed by entries separated by <code>;</code> (or newlines): <code>Camera Name, Optional Drive/Image URL;</code>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btnCancelCameraModal" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="btnSubmitCamera" class="btn btn-primary">Add Camera</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL: DELETE CONFIRMATION
+  =================================================================== -->
+  <div class="modal-backdrop hidden" id="deleteModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-panel">
+      <h2 class="modal-title" id="deleteModalTitle">Delete Camera</h2>
+      <p class="modal-body-text" id="deleteModalMessage">
+        Delete this camera and all its saved dates? This cannot be undone.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="btnCancelDelete" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="btnConfirmDelete" class="btn btn-danger-solid">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         Constants & Storage Keys
+      ===================================================================== */
+      const STORAGE_KEY = 'camera_calendar_studio_v2';
+      const LEGACY_KEYS = ['camera_calendar_studio_v1', 'canon_ixus_285_calendar_v1'];
+      const MONTHS = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+      // Embedded default silver compact camera SVG (used when no link is provided or as fallback)
+      const DEFAULT_CAMERA_SVG = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110">
+          <rect x="14" y="20" width="132" height="74" rx="10" fill="#d4d4d4" stroke="#111" stroke-width="4"/>
+          <rect x="26" y="12" width="28" height="10" rx="3" fill="#bcbcbc" stroke="#111" stroke-width="3"/>
+          <rect x="108" y="14" width="22" height="6" rx="2" fill="#222"/>
+          <rect x="24" y="30" width="22" height="12" rx="2" fill="#222"/>
+          <circle cx="88" cy="57" r="28" fill="#efefef" stroke="#111" stroke-width="4"/>
+          <circle cx="88" cy="57" r="19" fill="#222" stroke="#555" stroke-width="3"/>
+          <circle cx="88" cy="57" r="10" fill="#0c0c0c"/>
+          <circle cx="83" cy="52" r="3.5" fill="#fff" opacity="0.75"/>
+          <circle cx="132" cy="36" r="4" fill="#111"/>
+        </svg>
+      `.trim();
+      const DEFAULT_CAMERA_URI = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEFAULT_CAMERA_SVG);
+      const LOGO_DRIVE_ID = '16X6kjsqlge4ksrJXVHa_eQUutM7oouuE';
+      const LOGO_CANDIDATES = [
+        `https://drive.google.com/thumbnail?id=${LOGO_DRIVE_ID}&sz=w512`,
+        `https://lh3.googleusercontent.com/d/${LOGO_DRIVE_ID}=w512`,
+        `https://drive.google.com/uc?export=view&id=${LOGO_DRIVE_ID}`,
+        DEFAULT_CAMERA_URI
+      ];
+
+      function bindLogoFallbacks(imgEl) {
+        if (!imgEl) return;
+        let idx = 0;
+        const tryNext = () => {
+          if (idx >= LOGO_CANDIDATES.length) return;
+          imgEl.src = LOGO_CANDIDATES[idx++];
+        };
+        imgEl.onerror = tryNext;
+        tryNext();
+      }
+
+      /* =====================================================================
+         Application State
+      ===================================================================== */
+      const state = {
+        view: 'menu',
+        cameras: [],
+        customOrder: [],
+        sortMode: 'custom',
+        menuEditMode: false,
+        calEditMode: false,
+        yearView: false,
+        activeCameraId: null,
+        editingCameraId: null,
+        pendingDeleteId: null,
+        year: new Date().getFullYear(),
+        month: new Date().getMonth(),
+        clearArmed: false,
+        clearTimer: null,
+        dragSourceId: null,
+        settings: {
+          resumeLastViewed: false,
+          highlightToday: true
+        }
+      };
+
+      /* =====================================================================
+         DOM References
+      ===================================================================== */
+      const menuView = document.getElementById('menuView');
+      const calendarView = document.getElementById('calendarView');
+      const menuBrandLogo = document.getElementById('menuBrandLogo');
+      const calBrandLogo = document.getElementById('calBrandLogo');
+      const sortSelect = document.getElementById('sortSelect');
+      const btnMenuEdit = document.getElementById('btnMenuEdit');
+      const btnMenuSettings = document.getElementById('btnMenuSettings');
+      const menuStatusDot = document.getElementById('menuStatusDot');
+      const menuStatusText = document.getElementById('menuStatusText');
+      const cameraCountLabel = document.getElementById('cameraCountLabel');
+      const cameraGrid = document.getElementById('cameraGrid');
+      const menuEmptyState = document.getElementById('menuEmptyState');
+
+      const btnBackToMenu = document.getElementById('btnBackToMenu');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnYearView = document.getElementById('btnYearView');
+      const btnCalEditMode = document.getElementById('btnCalEditMode');
+      const btnClearMonth = document.getElementById('btnClearMonth');
+      const btnCalSettings = document.getElementById('btnCalSettings');
+      const btnSaveStory = document.getElementById('btnSaveStory');
+      const calStatusDot = document.getElementById('calStatusDot');
+      const calStatusText = document.getElementById('calStatusText');
+      const slotSummary = document.getElementById('slotSummary');
+
+      const monthStage = document.getElementById('monthStage');
+      const calendarCard = document.getElementById('calendarCard');
+      const calCameraName = document.getElementById('calCameraName');
+      const calMonthTitle = document.getElementById('calMonthTitle');
+      const calYearLabel = document.getElementById('calYearLabel');
+      const calGrid = document.getElementById('calGrid');
+
+      const yearStage = document.getElementById('yearStage');
+      const yearCameraName = document.getElementById('yearCameraName');
+      const yearViewTitle = document.getElementById('yearViewTitle');
+      const yearGrid = document.getElementById('yearGrid');
+      const btnPrevYear = document.getElementById('btnPrevYear');
+      const btnNextYear = document.getElementById('btnNextYear');
+
+      const settingsModalBackdrop = document.getElementById('settingsModalBackdrop');
+      const toggleResumeLast = document.getElementById('toggleResumeLast');
+      const toggleHighlightToday = document.getElementById('toggleHighlightToday');
+      const btnCloseSettings = document.getElementById('btnCloseSettings');
+
+      const cameraModalBackdrop = document.getElementById('cameraModalBackdrop');
+      const cameraModalTitle = document.getElementById('cameraModalTitle');
+      const btnToggleTextBased = document.getElementById('btnToggleTextBased');
+      const formFieldsMode = document.getElementById('formFieldsMode');
+      const textBasedMode = document.getElementById('textBasedMode');
+      const inputTextBased = document.getElementById('inputTextBased');
+      const textBasedError = document.getElementById('textBasedError');
+      const cameraForm = document.getElementById('cameraForm');
+      const inputCameraName = document.getElementById('inputCameraName');
+      const cameraNameError = document.getElementById('cameraNameError');
+      const inputDriveUrl = document.getElementById('inputDriveUrl');
+      const modalPreviewImg = document.getElementById('modalPreviewImg');
+      const modalPreviewLabel = document.getElementById('modalPreviewLabel');
+      const modalPreviewSub = document.getElementById('modalPreviewSub');
+      const btnCancelCameraModal = document.getElementById('btnCancelCameraModal');
+      const btnSubmitCamera = document.getElementById('btnSubmitCamera');
+
+      const deleteModalBackdrop = document.getElementById('deleteModalBackdrop');
+      const deleteModalMessage = document.getElementById('deleteModalMessage');
+      const btnCancelDelete = document.getElementById('btnCancelDelete');
+      const btnConfirmDelete = document.getElementById('btnConfirmDelete');
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      let textBasedActive = false;
+
+      /* =====================================================================
+         Utilities & Storage Helpers
+      ===================================================================== */
+      function setTextBasedMode(enabled) {
+        textBasedActive = Boolean(enabled);
+        btnToggleTextBased.setAttribute('aria-pressed', String(textBasedActive));
+        formFieldsMode.classList.toggle('hidden', textBasedActive);
+        textBasedMode.classList.toggle('hidden', !textBasedActive);
+        textBasedError.textContent = '';
+        cameraNameError.textContent = '';
+        if (textBasedActive) {
+          cameraModalTitle.textContent = 'Bulk Add';
+          btnSubmitCamera.textContent = 'Import Cameras';
+          setTimeout(() => inputTextBased.focus(), 30);
+        } else {
+          cameraModalTitle.textContent = state.editingCameraId ? 'Edit Camera' : 'Add Camera';
+          btnSubmitCamera.textContent = state.editingCameraId ? 'Save Changes' : 'Add Camera';
+        }
+      }
+
+      function parseBrothieCamSyntax(raw) {
+        const cleanedHeader = raw.replace(/^\s*BROTHIE_CAM\s+v1\s*/i, '').trim();
+        if (!cleanedHeader) return [];
+        const chunks = cleanedHeader
+          .split(/[;\n]+/)
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        const entries = [];
+        for (const chunk of chunks) {
+          const commaIdx = chunk.indexOf(',');
+          let name = '';
+          let url = '';
+          if (commaIdx === -1) {
+            name = chunk.trim();
+          } else {
+            name = chunk.slice(0, commaIdx).trim();
+            url = chunk.slice(commaIdx + 1).trim();
+          }
+          if (name) {
+            entries.push({ name: name.slice(0, 40), driveUrl: url });
+          }
+        }
+        return entries;
+      }
+
+      function generateId() {
+        return 'cam_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function getMonthKey(year, month) {
+        return `${year}-${String(month + 1).padStart(2, '0')}`;
+      }
+
+      function extractDriveFileId(url) {
+        if (!url) return null;
+        const patterns = [
+          /\/file\/d\/([a-zA-Z0-9_-]+)/,
+          /[?&]id=([a-zA-Z0-9_-]+)/,
+          /\/d\/([a-zA-Z0-9_-]+)/
+        ];
+        for (const p of patterns) {
+          const match = url.match(p);
+          if (match && match[1]) return match[1];
+        }
+        return null;
+      }
+
+      function resolveImageUrl(url) {
+        if (!url || !url.trim()) return DEFAULT_CAMERA_URI;
+        const id = extractDriveFileId(url.trim());
+        if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=w512`;
+        return url.trim();
+      }
+
+      function getCameraById(id) {
+        return state.cameras.find(c => c.id === id) || null;
+      }
+
+      function getActiveCamera() {
+        return getCameraById(state.activeCameraId);
+      }
+
+      function getMarkedCountForMonth(cam, year, month) {
+        if (!cam || !cam.markedDates) return 0;
+        const m = cam.markedDates[getMonthKey(year, month)];
+        return m ? Object.keys(m).length : 0;
+      }
+
+      function getTotalMarkedCount(cam) {
+        if (!cam || !cam.markedDates) return 0;
+        return Object.values(cam.markedDates).reduce((sum, m) => sum + Object.keys(m || {}).length, 0);
+      }
+
+      function loadStudio() {
+        try {
+          LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.cameras)) {
+            state.cameras = parsed.cameras.filter(
+              c => c && c.id && c.name && c.name.trim().toUpperCase() !== 'CANON IXUS 285'
+            );
+          }
+          if (Array.isArray(parsed.customOrder)) {
+            const validIds = new Set(state.cameras.map(c => c.id));
+            state.customOrder = parsed.customOrder.filter(id => validIds.has(id));
+          }
+          state.cameras.forEach(c => {
+            if (!state.customOrder.includes(c.id)) state.customOrder.push(c.id);
+          });
+          if (parsed.sortMode) state.sortMode = parsed.sortMode;
+          if (parsed.settings && typeof parsed.settings === 'object') {
+            state.settings = {
+              resumeLastViewed: Boolean(parsed.settings.resumeLastViewed),
+              highlightToday: parsed.settings.highlightToday !== false
+            };
+          }
+          sortSelect.value = state.sortMode;
+        } catch (err) {
+          console.error('Failed to load studio state:', err);
+        }
+      }
+
+      function saveStudio() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            cameras: state.cameras,
+            customOrder: state.customOrder,
+            sortMode: state.sortMode,
+            settings: state.settings
+          }));
+        } catch (err) {
+          console.error('Failed to save studio state:', err);
+        }
+      }
+
+      function getSortedCameras() {
+        const list = [...state.cameras];
+        if (state.sortMode === 'name') {
+          list.sort((a, b) => a.name.localeCompare(b.name));
+        } else if (state.sortMode === 'date') {
+          list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        } else {
+          const orderMap = new Map(state.customOrder.map((id, idx) => [id, idx]));
+          list.sort((a, b) => (orderMap.get(a.id) ?? 9999) - (orderMap.get(b.id) ?? 9999));
+        }
+        return list;
+      }
+
+      /* =====================================================================
+         Rendering: Camera Menu, Calendar, Year View
+      ===================================================================== */
+      function renderMenu() {
+        const sorted = getSortedCameras();
+        cameraGrid.innerHTML = '';
+        cameraGrid.classList.toggle('editing', state.menuEditMode);
+
+        btnMenuEdit.setAttribute('aria-pressed', String(state.menuEditMode));
+        btnMenuEdit.textContent = state.menuEditMode ? 'Done' : 'Edit';
+        menuStatusDot.classList.toggle('active', state.menuEditMode);
+        menuStatusText.textContent = state.menuEditMode
+          ? 'Edit Mode — drag to reorder, click to edit, or delete'
+          : 'Select a camera to open its calendar';
+        cameraCountLabel.textContent = `${sorted.length} ${sorted.length === 1 ? 'camera' : 'cameras'}`;
+
+        menuEmptyState.classList.toggle('hidden', sorted.length > 0 || state.menuEditMode);
+
+        sorted.forEach(cam => {
+          const card = document.createElement('article');
+          card.className = 'camera-card';
+          card.tabIndex = 0;
+          card.dataset.id = cam.id;
+          card.draggable = state.menuEditMode;
+
+          const hasCustom = Boolean(cam.driveUrl && cam.driveUrl.trim());
+          const imgSrc = resolveImageUrl(cam.driveUrl);
+          const totalMarked = getTotalMarkedCount(cam);
+
+          const imgFrame = document.createElement('div');
+          imgFrame.className = 'card-image-frame';
+
+          const img = document.createElement('img');
+          img.src = imgSrc;
+          img.alt = cam.name;
+          img.onerror = () => {
+            img.src = DEFAULT_CAMERA_URI;
+          };
+          imgFrame.appendChild(img);
+
+          const editHint = document.createElement('span');
+          editHint.className = 'card-edit-hint';
+          editHint.textContent = 'Edit';
+          imgFrame.appendChild(editHint);
+
+          const meta = document.createElement('div');
+          meta.className = 'card-meta';
+          const nameEl = document.createElement('h3');
+          nameEl.className = 'card-name';
+          nameEl.textContent = cam.name;
+          const countEl = document.createElement('span');
+          countEl.className = 'card-count';
+          countEl.textContent = `${totalMarked} slot${totalMarked === 1 ? '' : 's'}`;
+          meta.appendChild(nameEl);
+          meta.appendChild(countEl);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn-card-delete';
+          delBtn.setAttribute('aria-label', `Delete ${cam.name}`);
+          delBtn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4h6v2"></path></svg>`;
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openDeleteModal(cam.id);
+          });
+
+          card.appendChild(delBtn);
+          card.appendChild(imgFrame);
+          card.appendChild(meta);
+
+          card.addEventListener('click', () => {
+            if (state.menuEditMode) {
+              openCameraModal(cam.id);
+            } else {
+              openCalendarForCamera(cam.id);
+            }
+          });
+
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              card.click();
+            }
+          });
+
+          // Drag & Drop Reordering in Edit Mode
+          card.addEventListener('dragstart', (e) => {
+            if (!state.menuEditMode) return;
+            state.dragSourceId = cam.id;
+            card.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+          });
+
+          card.addEventListener('dragend', () => {
+            state.dragSourceId = null;
+            card.classList.remove('dragging');
+            cameraGrid.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+          });
+
+          card.addEventListener('dragover', (e) => {
+            if (!state.menuEditMode || !state.dragSourceId || state.dragSourceId === cam.id) return;
+            e.preventDefault();
+            card.classList.add('drag-over');
+          });
+
+          card.addEventListener('dragleave', () => {
+            card.classList.remove('drag-over');
+          });
+
+          card.addEventListener('drop', (e) => {
+            if (!state.menuEditMode || !state.dragSourceId || state.dragSourceId === cam.id) return;
+            e.preventDefault();
+            card.classList.remove('drag-over');
+            const fromId = state.dragSourceId;
+            const toId = cam.id;
+            state.sortMode = 'custom';
+            sortSelect.value = 'custom';
+            const fromIdx = state.customOrder.indexOf(fromId);
+            const toIdx = state.customOrder.indexOf(toId);
+            if (fromIdx !== -1 && toIdx !== -1) {
+              state.customOrder.splice(fromIdx, 1);
+              state.customOrder.splice(toIdx, 0, fromId);
+              saveStudio();
+              renderMenu();
+            }
+          });
+
+          cameraGrid.appendChild(card);
+        });
+
+        // Square Add Camera card inside the grid (hidden in Edit Mode)
+        if (!state.menuEditMode) {
+          const addCard = document.createElement('button');
+          addCard.type = 'button';
+          addCard.className = 'add-camera-card';
+          addCard.setAttribute('aria-label', 'Add camera');
+          addCard.innerHTML = `
+            <span class="add-camera-plus">+</span>
+            <span class="add-camera-label">Add Camera</span>
+            <span class="add-camera-sub">Create a new camera calendar</span>
+          `;
+          addCard.addEventListener('click', () => openCameraModal(null));
+          cameraGrid.appendChild(addCard);
+        }
+      }
+
+      function renderCalendar() {
+        const cam = getActiveCamera();
+        if (!cam) return;
+
+        calCameraName.textContent = cam.name.toUpperCase();
+        calMonthTitle.textContent = MONTHS[state.month].toUpperCase();
+        calYearLabel.textContent = String(state.year);
+
+        const monthKey = getMonthKey(state.year, state.month);
+        if (!cam.markedDates) cam.markedDates = {};
+        if (!cam.customLabels) cam.customLabels = {};
+        const markedMap = cam.markedDates[monthKey] || {};
+        const labelMap = cam.customLabels[monthKey] || {};
+
+        const firstDay = new Date(state.year, state.month, 1).getDay();
+        const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+        const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+        const now = new Date();
+        const isCurrentMonth = now.getFullYear() === state.year && now.getMonth() === state.month;
+        const todayDate = now.getDate();
+        const camImgSrc = resolveImageUrl(cam.driveUrl);
+
+        calGrid.innerHTML = '';
+
+        WEEKDAYS.forEach(wd => {
+          const wdEl = document.createElement('div');
+          wdEl.className = 'cal-weekday';
+          wdEl.textContent = wd;
+          calGrid.appendChild(wdEl);
+        });
+
+        for (let i = 0; i < totalCells; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'cal-cell';
+          const day = i - firstDay + 1;
+
+          if (day < 1 || day > daysInMonth) {
+            cell.classList.add('empty');
+            calGrid.appendChild(cell);
+            continue;
+          }
+
+          if (state.settings.highlightToday && isCurrentMonth && day === todayDate) {
+            cell.classList.add('is-today');
+          }
+
+          const label = labelMap[day] !== undefined ? String(labelMap[day]) : String(day);
+          const isMarked = Boolean(markedMap[day]);
+
+          if (isMarked) {
+            const wrap = document.createElement('div');
+            wrap.className = 'camera-wrap';
+            const img = document.createElement('img');
+            img.className = 'camera-img';
+            img.src = camImgSrc;
+            img.alt = cam.name;
+            img.onerror = () => { img.src = DEFAULT_CAMERA_URI; };
+            const badge = document.createElement('span');
+            badge.className = 'camera-day-badge';
+            badge.textContent = label;
+            wrap.appendChild(img);
+            wrap.appendChild(badge);
+            cell.appendChild(wrap);
+          } else {
+            const num = document.createElement('span');
+            num.className = 'day-num';
+            num.textContent = label;
+            cell.appendChild(num);
+          }
+
+          cell.addEventListener('click', () => {
+            if (!state.calEditMode || cell.querySelector('.day-edit-input')) return;
+            if (!cam.markedDates[monthKey]) cam.markedDates[monthKey] = {};
+            if (cam.markedDates[monthKey][day]) {
+              delete cam.markedDates[monthKey][day];
+            } else {
+              cam.markedDates[monthKey][day] = true;
+            }
+            saveStudio();
+            renderCalendar();
+          });
+
+          cell.addEventListener('dblclick', (e) => {
+            if (!state.calEditMode) return;
+            e.stopPropagation();
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'day-edit-input';
+            input.value = label;
+            input.maxLength = 6;
+            cell.innerHTML = '';
+            cell.appendChild(input);
+            input.focus();
+            input.select();
+
+            const commit = () => {
+              const val = input.value.trim();
+              if (!cam.customLabels[monthKey]) cam.customLabels[monthKey] = {};
+              if (!val || val === String(day)) {
+                delete cam.customLabels[monthKey][day];
+              } else {
+                cam.customLabels[monthKey][day] = val;
+              }
+              saveStudio();
+              renderCalendar();
+            };
+
+            input.addEventListener('blur', commit);
+            input.addEventListener('keydown', (ke) => {
+              if (ke.key === 'Enter') input.blur();
+              if (ke.key === 'Escape') renderCalendar();
+            });
+          });
+
+          calGrid.appendChild(cell);
+        }
+
+        updateCalendarControlsUI();
+      }
+
+      function renderYearView() {
+        const cam = getActiveCamera();
+        if (!cam) return;
+
+        yearCameraName.textContent = cam.name.toUpperCase();
+        yearViewTitle.textContent = String(state.year);
+        yearGrid.innerHTML = '';
+
+        for (let m = 0; m < 12; m++) {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'mini-month-card' + (m === state.month ? ' active-month' : '');
+
+          const count = getMarkedCountForMonth(cam, state.year, m);
+          const head = document.createElement('div');
+          head.className = 'mini-month-head';
+          const title = document.createElement('span');
+          title.className = 'mini-month-name';
+          title.textContent = MONTHS[m];
+          const countEl = document.createElement('span');
+          countEl.className = 'mini-month-count';
+          countEl.textContent = count > 0 ? `${count} marked` : '';
+          head.appendChild(title);
+          head.appendChild(countEl);
+
+          const miniGrid = document.createElement('div');
+          miniGrid.className = 'mini-grid';
+
+          WEEKDAYS.forEach(wd => {
+            const wdEl = document.createElement('div');
+            wdEl.className = 'mini-wd';
+            wdEl.textContent = wd[0];
+            miniGrid.appendChild(wdEl);
+          });
+
+          const firstDay = new Date(state.year, m, 1).getDay();
+          const daysInMonth = new Date(state.year, m + 1, 0).getDate();
+          const monthKey = getMonthKey(state.year, m);
+          const markedMap = (cam.markedDates && cam.markedDates[monthKey]) || {};
+
+          for (let e = 0; e < firstDay; e++) {
+            miniGrid.appendChild(document.createElement('div'));
+          }
+
+          for (let d = 1; d <= daysInMonth; d++) {
+            const dEl = document.createElement('div');
+            dEl.className = 'mini-day' + (markedMap[d] ? ' marked' : '');
+            dEl.textContent = String(d);
+            miniGrid.appendChild(dEl);
+          }
+
+          card.appendChild(head);
+          card.appendChild(miniGrid);
+          card.addEventListener('click', () => {
+            state.month = m;
+            state.yearView = false;
+            recordLastViewedForActiveCamera();
+            monthStage.classList.remove('hidden');
+            yearStage.classList.add('hidden');
+            renderCalendar();
+          });
+
+          yearGrid.appendChild(card);
+        }
+
+        updateCalendarControlsUI();
+      }
+
+      /* =====================================================================
+         Modal & Navigation Helpers
+      ===================================================================== */
+      function openSettingsModal() {
+        toggleResumeLast.checked = Boolean(state.settings.resumeLastViewed);
+        toggleHighlightToday.checked = Boolean(state.settings.highlightToday);
+        settingsModalBackdrop.classList.remove('hidden');
+      }
+
+      function closeSettingsModal() {
+        settingsModalBackdrop.classList.add('hidden');
+      }
+
+      function updateModalPreview() {
+        const raw = inputDriveUrl.value.trim();
+        const resolved = resolveImageUrl(raw);
+        if (!raw) {
+          modalPreviewImg.src = DEFAULT_CAMERA_URI;
+          modalPreviewLabel.textContent = 'Default Camera Icon';
+          modalPreviewSub.textContent = 'No link entered — using built-in placeholder.';
+          return;
+        }
+        const driveId = extractDriveFileId(raw);
+        modalPreviewImg.src = resolved;
+        modalPreviewLabel.textContent = driveId ? 'Google Drive Image' : 'Custom Image URL';
+        modalPreviewSub.textContent = driveId
+          ? `Converted ID: ${driveId}`
+          : 'Using direct image URL.';
+        modalPreviewImg.onerror = () => {
+          modalPreviewImg.src = DEFAULT_CAMERA_URI;
+          modalPreviewLabel.textContent = 'Fallback to Default';
+          modalPreviewSub.textContent = 'Could not load link — check sharing permissions.';
+        };
+      }
+
+      function openCameraModal(cameraId = null) {
+        state.editingCameraId = cameraId;
+        cameraNameError.textContent = '';
+        textBasedError.textContent = '';
+        inputTextBased.value = '';
+        setTextBasedMode(false);
+        btnToggleTextBased.classList.toggle('hidden', Boolean(cameraId));
+
+        if (cameraId) {
+          const cam = getCameraById(cameraId);
+          if (!cam) return;
+          cameraModalTitle.textContent = 'Edit Camera';
+          btnSubmitCamera.textContent = 'Save Changes';
+          inputCameraName.value = cam.name || '';
+          inputDriveUrl.value = cam.driveUrl || '';
+        } else {
+          cameraModalTitle.textContent = 'Add Camera';
+          btnSubmitCamera.textContent = 'Add Camera';
+          inputCameraName.value = '';
+          inputDriveUrl.value = '';
+        }
+
+        updateModalPreview();
+        cameraModalBackdrop.classList.remove('hidden');
+        setTimeout(() => inputCameraName.focus(), 40);
+      }
+
+      function closeCameraModal() {
+        cameraModalBackdrop.classList.add('hidden');
+        state.editingCameraId = null;
+      }
+
+      function openDeleteModal(cameraId) {
+        const cam = getCameraById(cameraId);
+        if (!cam) return;
+        state.pendingDeleteId = cameraId;
+        deleteModalMessage.textContent = `Delete "${cam.name}" and all its saved dates? This cannot be undone.`;
+        deleteModalBackdrop.classList.remove('hidden');
+      }
+
+      function closeDeleteModal() {
+        deleteModalBackdrop.classList.add('hidden');
+        state.pendingDeleteId = null;
+      }
+
+      function recordLastViewedForActiveCamera() {
+        const cam = getActiveCamera();
+        if (!cam) return;
+        cam.lastViewed = { year: state.year, month: state.month };
+        saveStudio();
+      }
+
+      function openCalendarForCamera(cameraId) {
+        const cam = getCameraById(cameraId);
+        if (!cam) return;
+        state.activeCameraId = cameraId;
+        state.view = 'calendar';
+        state.yearView = false;
+        state.calEditMode = false;
+        resetClearArmed();
+
+        const now = new Date();
+        if (state.settings.resumeLastViewed && cam.lastViewed && typeof cam.lastViewed.year === 'number' && typeof cam.lastViewed.month === 'number') {
+          state.year = cam.lastViewed.year;
+          state.month = cam.lastViewed.month;
+        } else {
+          state.year = now.getFullYear();
+          state.month = now.getMonth();
+        }
+
+        menuView.classList.add('hidden');
+        calendarView.classList.remove('hidden');
+        monthStage.classList.remove('hidden');
+        yearStage.classList.add('hidden');
+        renderCalendar();
+      }
+
+      function backToCameraMenu() {
+        resetClearArmed();
+        state.view = 'menu';
+        state.activeCameraId = null;
+        calendarView.classList.add('hidden');
+        menuView.classList.remove('hidden');
+        renderMenu();
+      }
+
+      function resetClearArmed() {
+        state.clearArmed = false;
+        clearTimeout(state.clearTimer);
+        btnClearMonth.classList.remove('armed');
+        btnClearMonth.textContent = 'Clear Month';
+      }
+
+      /* =====================================================================
+         Instagram Story PNG Export (1080 x 1920 portrait)
+      ===================================================================== */
+      function loadExportImage(src) {
+        return new Promise((resolve) => {
+          if (!src) {
+            resolve(null);
+            return;
+          }
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = () => {
+            if (src !== DEFAULT_CAMERA_URI) {
+              const fallback = new Image();
+              fallback.onload = () => resolve(fallback);
+              fallback.onerror = () => resolve(null);
+              fallback.src = DEFAULT_CAMERA_URI;
+            } else {
+              resolve(null);
+            }
+          };
+          img.src = src;
+        });
+      }
+
+      async function exportInstagramStory() {
+        const cam = getActiveCamera();
+        if (!cam) {
+          showToast('No camera selected');
+          return;
+        }
+
+        btnSaveStory.disabled = true;
+        const originalText = btnSaveStory.textContent;
+        btnSaveStory.textContent = 'Saving...';
+
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+
+          const W = 1080;
+          const H = 1920;
+          const canvas = document.createElement('canvas');
+          canvas.width = W;
+          canvas.height = H;
+          const ctx = canvas.getContext('2d');
+
+          // Matching off-white background
+          ctx.fillStyle = '#E6E6E6';
+          ctx.fillRect(0, 0, W, H);
+
+          const padX = 72;
+          const gridW = W - padX * 2;
+          const colW = gridW / 7;
+          const headerRowH = 74;
+          const firstDay = new Date(state.year, state.month, 1).getDay();
+          const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+          const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+          const numRows = totalCells / 7;
+          const cellH = Math.round(colW * 0.86);
+          const gridH = headerRowH + numRows * cellH;
+
+          const headerBlockH = 220;
+          const footerBlockH = 72;
+          const totalCardH = headerBlockH + gridH + footerBlockH;
+          const startY = Math.round((H - totalCardH) / 2);
+
+          // Flush-left camera name
+          ctx.fillStyle = '#000000';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'alphabetic';
+          ctx.font = '500 40px "Cormorant Garamond", Georgia, serif';
+          ctx.fillText(cam.name.toUpperCase(), padX, startY + 52);
+
+          // Month title & year
+          ctx.font = '400 132px "Anton", Impact, sans-serif';
+          ctx.fillText(MONTHS[state.month].toUpperCase(), padX, startY + 188);
+
+          ctx.fillStyle = '#555555';
+          ctx.textAlign = 'right';
+          ctx.font = '500 36px "Cormorant Garamond", Georgia, serif';
+          ctx.fillText(String(state.year), padX + gridW, startY + 188);
+
+          // Preload camera image (with default fallback)
+          const camImgSrc = resolveImageUrl(cam.driveUrl);
+          const camImg = await loadExportImage(camImgSrc);
+
+          const gridY = startY + headerBlockH;
+          const monthKey = getMonthKey(state.year, state.month);
+          const markedMap = (cam.markedDates && cam.markedDates[monthKey]) || {};
+          const customLabels = (cam.customLabels && cam.customLabels[monthKey]) || {};
+
+          // Draw crisp grid borders
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(padX, gridY, gridW, gridH);
+
+          // Weekday header row
+          ctx.fillStyle = '#000000';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '600 26px "Inter", sans-serif';
+
+          for (let c = 0; c < 7; c++) {
+            const x = padX + c * colW;
+            if (c > 0) {
+              ctx.beginPath();
+              ctx.moveTo(x, gridY);
+              ctx.lineTo(x, gridY + gridH);
+              ctx.stroke();
+            }
+            ctx.fillText(WEEKDAYS[c], x + colW / 2, gridY + headerRowH / 2);
+          }
+
+          // Horizontal divider below weekdays
+          ctx.beginPath();
+          ctx.moveTo(padX, gridY + headerRowH);
+          ctx.lineTo(padX + gridW, gridY + headerRowH);
+          ctx.stroke();
+
+          // Day cells
+          for (let i = 0; i < totalCells; i++) {
+            const row = Math.floor(i / 7);
+            const col = i % 7;
+            const x = padX + col * colW;
+            const y = gridY + headerRowH + row * cellH;
+
+            if (row > 0 && col === 0) {
+              ctx.beginPath();
+              ctx.moveTo(padX, y);
+              ctx.lineTo(padX + gridW, y);
+              ctx.stroke();
+            }
+
+            const day = i - firstDay + 1;
+            if (day < 1 || day > daysInMonth) continue;
+
+            const label = customLabels[day] !== undefined ? String(customLabels[day]) : String(day);
+            const isMarked = Boolean(markedMap[day]);
+
+            if (isMarked && camImg) {
+              const padInner = 10;
+              const maxW = colW - padInner * 2;
+              const maxH = cellH - 36;
+              const ratio = Math.min(maxW / camImg.width, maxH / camImg.height);
+              const drawW = camImg.width * ratio;
+              const drawH = camImg.height * ratio;
+              const drawX = x + (colW - drawW) / 2;
+              const drawY = y + (cellH - 22 - drawH) / 2 + 2;
+              ctx.drawImage(camImg, drawX, drawY, drawW, drawH);
+
+              // Small day badge tucked at bottom inside box
+              ctx.fillStyle = 'rgba(230, 230, 230, 0.94)';
+              ctx.font = '600 18px "Inter", sans-serif';
+              const textW = ctx.measureText(label).width;
+              ctx.fillRect(x + colW / 2 - textW / 2 - 7, y + cellH - 28, textW + 14, 22);
+              ctx.fillStyle = '#000000';
+              ctx.fillText(label, x + colW / 2, y + cellH - 17);
+            } else {
+              ctx.fillStyle = '#000000';
+              ctx.font = '400 48px "Inter", sans-serif';
+              ctx.fillText(label, x + colW / 2, y + cellH / 2 + 2);
+            }
+          }
+
+          // Footer legend
+          const footerY = gridY + gridH + 46;
+          ctx.fillStyle = '#000000';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.font = '600 24px "Inter", sans-serif';
+          ctx.fillText('Olongapo city.    ✓ Available slots', padX + gridW, footerY);
+
+          const safeName = cam.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+          const link = document.createElement('a');
+          link.download = `${safeName}-${MONTHS[state.month].toLowerCase()}-${state.year}-story.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+
+          showToast('Saved Instagram Story PNG');
+        } catch (err) {
+          console.error(err);
+          showToast('Export failed — please try again');
+        } finally {
+          btnSaveStory.disabled = false;
+          btnSaveStory.textContent = originalText;
+        }
+      }
+
+      function updateCalendarControlsUI() {
+        const cam = getActiveCamera();
+        calendarCard.classList.toggle('mode-edit', state.calEditMode);
+        calendarCard.classList.toggle('mode-view', !state.calEditMode);
+
+        btnCalEditMode.setAttribute('aria-pressed', String(state.calEditMode));
+        btnCalEditMode.textContent = state.calEditMode ? 'Done Editing' : 'Edit Mode';
+        btnCalEditMode.disabled = state.yearView;
+
+        btnYearView.setAttribute('aria-pressed', String(state.yearView));
+        btnYearView.textContent = state.yearView ? 'Month View' : 'Year View';
+
+        btnClearMonth.classList.toggle('hidden', !state.calEditMode || state.yearView);
+
+        calStatusDot.classList.toggle('active', state.calEditMode && !state.yearView);
+        if (state.yearView) {
+          calStatusText.textContent = 'Year View — click any month to open it';
+        } else if (state.calEditMode) {
+          calStatusText.textContent = 'Edit Mode — click to toggle camera, double-click to edit day';
+        } else {
+          calStatusText.textContent = 'View Mode — calendar is locked';
+        }
+
+        if (cam) {
+          const count = state.yearView
+            ? Array.from({ length: 12 }, (_, m) => getMarkedCountForMonth(cam, state.year, m)).reduce((a, b) => a + b, 0)
+            : getMarkedCountForMonth(cam, state.year, state.month);
+          slotSummary.textContent = `${count} marked`;
+        }
+      }
+
+      /* =====================================================================
+         Event Listeners
+      ===================================================================== */
+      // Menu controls
+      sortSelect.addEventListener('change', () => {
+        state.sortMode = sortSelect.value;
+        saveStudio();
+        renderMenu();
+      });
+
+      btnMenuEdit.addEventListener('click', () => {
+        state.menuEditMode = !state.menuEditMode;
+        renderMenu();
+      });
+
+      btnMenuSettings.addEventListener('click', openSettingsModal);
+      btnCalSettings.addEventListener('click', openSettingsModal);
+
+      toggleResumeLast.addEventListener('change', () => {
+        state.settings.resumeLastViewed = toggleResumeLast.checked;
+        saveStudio();
+        showToast(state.settings.resumeLastViewed ? 'Resume last viewed: ON' : 'Resume last viewed: OFF');
+      });
+
+      toggleHighlightToday.addEventListener('change', () => {
+        state.settings.highlightToday = toggleHighlightToday.checked;
+        saveStudio();
+        if (state.view === 'calendar' && !state.yearView) {
+          renderCalendar();
+        }
+        showToast(state.settings.highlightToday ? 'Today highlight: ON' : 'Today highlight: OFF');
+      });
+
+      btnCloseSettings.addEventListener('click', closeSettingsModal);
+      settingsModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === settingsModalBackdrop) closeSettingsModal();
+      });
+
+      // Add/Edit modal
+      btnToggleTextBased.addEventListener('click', () => {
+        setTextBasedMode(!textBasedActive);
+      });
+      inputDriveUrl.addEventListener('input', updateModalPreview);
+      btnCancelCameraModal.addEventListener('click', closeCameraModal);
+      cameraModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === cameraModalBackdrop) closeCameraModal();
+      });
+
+      cameraForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        if (textBasedActive && !state.editingCameraId) {
+          const entries = parseBrothieCamSyntax(inputTextBased.value);
+          if (!entries.length) {
+            textBasedError.textContent = 'Enter at least one camera using "Name, Optional URL;".';
+            inputTextBased.focus();
+            return;
+          }
+          entries.forEach((entry, idx) => {
+            const newCam = {
+              id: generateId(),
+              name: entry.name,
+              driveUrl: entry.driveUrl,
+              createdAt: Date.now() + idx,
+              markedDates: {},
+              customLabels: {}
+            };
+            state.cameras.push(newCam);
+            state.customOrder.push(newCam.id);
+          });
+          saveStudio();
+          closeCameraModal();
+          renderMenu();
+          showToast(`Added ${entries.length} ${entries.length === 1 ? 'camera' : 'cameras'}`);
+          return;
+        }
+
+        const name = inputCameraName.value.trim();
+        if (!name) {
+          cameraNameError.textContent = 'Camera name is required.';
+          inputCameraName.focus();
+          return;
+        }
+        const driveUrl = inputDriveUrl.value.trim();
+
+        if (state.editingCameraId) {
+          const cam = getCameraById(state.editingCameraId);
+          if (cam) {
+            cam.name = name;
+            cam.driveUrl = driveUrl;
+          }
+          showToast('Camera updated');
+        } else {
+          const newCam = {
+            id: generateId(),
+            name,
+            driveUrl,
+            createdAt: Date.now(),
+            markedDates: {},
+            customLabels: {}
+          };
+          state.cameras.push(newCam);
+          state.customOrder.push(newCam.id);
+          showToast('Camera added');
+        }
+
+        saveStudio();
+        closeCameraModal();
+        renderMenu();
+      });
+
+      // Delete modal
+      btnCancelDelete.addEventListener('click', closeDeleteModal);
+      deleteModalBackdrop.addEventListener('click', (e) => {
+        if (e.target === deleteModalBackdrop) closeDeleteModal();
+      });
+      btnConfirmDelete.addEventListener('click', () => {
+        if (!state.pendingDeleteId) return;
+        state.cameras = state.cameras.filter(c => c.id !== state.pendingDeleteId);
+        state.customOrder = state.customOrder.filter(id => id !== state.pendingDeleteId);
+        saveStudio();
+        closeDeleteModal();
+        renderMenu();
+        showToast('Camera deleted');
+      });
+
+      // Escape key closes modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!cameraModalBackdrop.classList.contains('hidden')) closeCameraModal();
+          if (!deleteModalBackdrop.classList.contains('hidden')) closeDeleteModal();
+          if (!settingsModalBackdrop.classList.contains('hidden')) closeSettingsModal();
+        }
+      });
+
+      // Calendar controls
+      btnBackToMenu.addEventListener('click', backToCameraMenu);
+
+      btnPrev.addEventListener('click', () => {
+        resetClearArmed();
+        if (state.yearView) {
+          state.year -= 1;
+          renderYearView();
+        } else {
+          state.month -= 1;
+          if (state.month < 0) { state.month = 11; state.year -= 1; }
+          recordLastViewedForActiveCamera();
+          renderCalendar();
+        }
+      });
+
+      btnNext.addEventListener('click', () => {
+        resetClearArmed();
+        if (state.yearView) {
+          state.year += 1;
+          renderYearView();
+        } else {
+          state.month += 1;
+          if (state.month > 11) { state.month = 0; state.year += 1; }
+          recordLastViewedForActiveCamera();
+          renderCalendar();
+        }
+      });
+
+      btnPrevYear.addEventListener('click', () => {
+        state.year -= 1;
+        renderYearView();
+      });
+
+      btnNextYear.addEventListener('click', () => {
+        state.year += 1;
+        renderYearView();
+      });
+
+      btnYearView.addEventListener('click', () => {
+        resetClearArmed();
+        state.yearView = !state.yearView;
+        if (state.yearView) {
+          monthStage.classList.add('hidden');
+          yearStage.classList.remove('hidden');
+          renderYearView();
+        } else {
+          monthStage.classList.remove('hidden');
+          yearStage.classList.add('hidden');
+          renderCalendar();
+        }
+      });
+
+      btnCalEditMode.addEventListener('click', () => {
+        if (state.yearView) return;
+        state.calEditMode = !state.calEditMode;
+        updateCalendarControlsUI();
+      });
+
+      btnClearMonth.addEventListener('click', () => {
+        if (state.yearView) return;
+        if (!state.clearArmed) {
+          state.clearArmed = true;
+          btnClearMonth.classList.add('armed');
+          btnClearMonth.textContent = 'Confirm Clear';
+          clearTimeout(state.clearTimer);
+          state.clearTimer = setTimeout(resetClearArmed, 4000);
+          return;
+        }
+        const cam = getActiveCamera();
+        if (cam && cam.markedDates) {
+          delete cam.markedDates[getMonthKey(state.year, state.month)];
+          saveStudio();
+        }
+        resetClearArmed();
+        renderCalendar();
+        showToast(`Cleared ${MONTHS[state.month]} ${state.year}`);
+      });
+
+      btnSaveStory.addEventListener('click', exportInstagramStory);
+
+      /* =====================================================================
+         Boot
+      ===================================================================== */
+      bindLogoFallbacks(menuBrandLogo);
+      bindLogoFallbacks(calBrandLogo);
+      loadStudio();
+      renderMenu();
+    })();
+  </script>
+</body>
+</html>
